@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Form with Validation</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-image: url(bg\ img.jpg);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: right;
+            align-items: right;
+            margin-right: 100px;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #4a90e2;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a90e2;
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            color:#4a90e2;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .password-requirements {
+            font-size: 13px;
+            color: #777;
+            margin-top: 5px;
+        }
+        
+        .submit-btn {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .success-message {
+            color: #2ecc71;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .input-error {
+            border-color: #e74c3c;
+        }
+        
+        .input-success {
+            border-color: #2ecc71;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>Login to Your Account</h1>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter your username">
+                <div class="error-message" id="usernameError">Username cannot be empty</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password">
+                <div class="password-requirements">Must be at least 8 characters with at least 1 letter and 1 symbol</div>
+                <div class="error-message" id="passwordError">Password must be at least 8 characters with at least 1 letter and 1 symbol</div>
+            </div>
+            
+            <button type="submit" class="submit-btn">Login</button>
+            
+            <div class="success-message" id="successMessage">Login successful! Redirecting...</div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            // Get form values
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            // Reset previous states
+            resetValidation();
+            
+            // Validate inputs
+            let isValid = true;
+            
+            // Username validation
+            if (username === '') {
+                showError('usernameError', 'username');
+                isValid = false;
+            }
+            
+            // Password validation
+            if (!isPasswordValid(password)) {
+                showError('passwordError', 'password');
+                isValid = false;
+            }
+            
+            // If all validations pass
+            if (isValid) {
+                showSuccess();
+            }
+        });
+        
+        // Function to validate password
+        function isPasswordValid(password) {
+            // Check length
+            if (password.length < 8) {
+                return false;
+            }
+            
+            // Check for at least one letter
+            const hasLetter = /[a-zA-Z]/.test(password);
+            
+            // Check for at least one symbol
+            const hasSymbol = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+            
+            return hasLetter && hasSymbol;
+        }
+        
+        // Function to show error message and style input
+        function showError(errorElementId, inputId) {
+            document.getElementById(errorElementId).style.display = 'block';
+            document.getElementById(inputId).classList.add('input-error');
+        }
+        
+        // Function to reset validation states
+        function resetValidation() {
+            // Hide all error messages
+            const errorMessages = document.querySelectorAll('.error-message');
+            errorMessages.forEach(msg => {
+                msg.style.display = 'none';
+            });
+            
+            // Remove error/success classes from inputs
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.classList.remove('input-error', 'input-success');
+            });
+            
+            // Hide success message
+            document.getElementById('successMessage').style.display = 'none';
+        }
+        
+        // Function to show success state
+        function showSuccess() {
+            // Add success styling to inputs
+            document.getElementById('username').classList.add('input-success');
+            document.getElementById('password').classList.add('input-success');
+            
+            // Show success message
+            document.getElementById('successMessage').style.display = 'block';
+            
+            // Show alert as requested
+            alert('Login successful!');
+        }
+    </script>
+</body>
+</html>
